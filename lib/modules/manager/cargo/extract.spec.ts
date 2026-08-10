@@ -546,6 +546,21 @@ replace-with = "mcorbin"
       expect(res?.deps[0].packageName).toBe('boolector');
     });
 
+    it('keeps the git url as packageName for renamed git dependencies', async () => {
+      const cargotoml = codeBlock`
+        [dependencies]
+        openmls_memory_storage = { git = "https://github.com/openmls/openmls.git", package = "openmls_memory_storage", rev = "0e99bc8814d136f0bc7bc9ce86dd288eb32273ed" }
+        `;
+      const res = await extractPackageFile(cargotoml, 'Cargo.toml', config);
+
+      expect(res?.deps).toHaveLength(1);
+      expect(res?.deps[0]).toMatchObject({
+        datasource: 'git-refs',
+        packageName: 'https://github.com/openmls/openmls.git',
+        currentDigest: '0e99bc8814d136f0bc7bc9ce86dd288eb32273ed',
+      });
+    });
+
     it('extracts locked versions', async () => {
       const cargolock = Fixtures.get('lockfile-update/Cargo.3.lock');
       mockReadLocalFile({ 'Cargo.lock': cargolock });

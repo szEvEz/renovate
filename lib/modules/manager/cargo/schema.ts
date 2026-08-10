@@ -70,7 +70,11 @@ const CargoDep = z.union([
         if (skipReason) {
           dep.skipReason = skipReason;
         }
-        if (pkg) {
+        // The `package` field renames the crate for the registry (crate)
+        // datasource lookup. For a git dependency, `applyGitSource` has already
+        // set `packageName` to the git URL (or `owner/repo` for git tags), and
+        // that must not be overwritten with the crate name.
+        if (pkg && !git) {
           dep.packageName = pkg;
         }
         if (registry) {
